@@ -351,6 +351,18 @@ async def country_callback(
     )
 
 
+async def limit_callback(
+    query: CallbackQuery, state: FSMContext, service: CityService
+) -> None:
+    await query.answer()
+    if not isinstance(query.message, Message):
+        return
+    await state.clear()
+    value = service.set_limit(query.from_user.id, query.data.split(":")[1])
+    await query.message.edit_text(
+        "✅ <b>Размер рейтинга сохранён</b>\n\n" + views.settings_text(value),
+        reply_markup=views.settings_keyboard(),
+    )
 
 
 
