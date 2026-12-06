@@ -26,6 +26,10 @@ class City:
     timezone: str
 
 
+@dataclass(frozen=True)
+class Settings:
+    country: str | None = None
+    limit: int = 5
 
 
 
