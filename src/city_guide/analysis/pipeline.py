@@ -176,5 +176,43 @@ def plots(frame: pd.DataFrame, output: Path) -> None:
     plt.close(fig)
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Анализ снимка GeoNames cities15000.")
+    parser.add_argument(
+        "--archive", type=Path, default=Path("data/raw/cities15000.zip")
+    )
+    parser.add_argument("--output", type=Path, default=Path("reports"))
+    parser.add_argument(
+        "--download", action="store_true", help="Скачать отсутствующий снимок"
+    )
+    args = parser.parse_args()
+    try:
+        if not args.archive.exists():
+            if not args.download:
+                parser.error("Архив не найден. Добавьте --download для загрузки.")
+            download(args.archive)
+        frame, cleaning = prepare(read_snapshot(args.archive))
+        test = hypothesis(frame)
+        args.output.mkdir(parents=True, exist_ok=True)
+        processed = Path("data/processed")
+        processed.mkdir(parents=True, exist_ok=True)
+        frame.to_csv(processed / "cities.csv", index=False)
+        for name, payload in [("cleaning.json", cleaning), ("hypothesis.json", test)]:
+            (args.output / name).write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+        plots(frame, args.output)
+    except (
+        httpx.HTTPError,
+        OSError,
+        ValueError,
+        zipfile.BadZipFile,
+        pd.errors.ParserError,
+    ) as exc:
+        raise SystemExit(f"Ошибка анализа: {exc}") from exc
+    print(f"Подготовлено {len(frame)} городов. Результаты: {args.output}")
 
 
+if __name__ == "__main__":
+    main()
