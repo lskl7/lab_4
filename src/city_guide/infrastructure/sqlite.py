@@ -41,6 +41,18 @@ class SQLiteUsers:
                 (user_id, settings.country, settings.limit),
             )
 
+    def add_favorite(self, user_id: int, city: City) -> None:
+        with self.connection:
+            self.connection.execute(
+                "INSERT INTO favorites VALUES (?, ?, ?) "
+                "ON CONFLICT(user_id, city_id) DO UPDATE SET "
+                "city_json=excluded.city_json",
+                (
+                    user_id,
+                    city.geoname_id,
+                    json.dumps(asdict(city), ensure_ascii=False),
+                ),
+            )
 
 
 
