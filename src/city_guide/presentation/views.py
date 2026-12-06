@@ -182,6 +182,33 @@ def limit_keyboard(selected: int) -> InlineKeyboardMarkup:
     )
 
 
+def city_keyboard(city: City, saved: bool = False) -> InlineKeyboardMarkup:
+    action, label = (
+        ("del", "⭐ Убрать из избранного") if saved else ("add", "⭐ В избранное")
+    )
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="🏛 Интересные места", callback_data=f"places:{city.geoname_id}"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text=label, callback_data=f"favorite:{action}:{city.geoname_id}"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="📍 Города рядом", callback_data=f"near:{city.geoname_id}"
+                ),
+                InlineKeyboardButton(
+                    text="🗺 На карте",
+                    url=f"https://www.openstreetmap.org/?mlat={city.latitude}&mlon={city.longitude}#map=12/{city.latitude}/{city.longitude}",
+                ),
+            ],
+        ]
+    )
 
 
 
