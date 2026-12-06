@@ -24,5 +24,6 @@ class UserRepository(Protocol):
 
     def save_settings(self, user_id: int, settings: Settings) -> None: ...
 
+    def add_favorite(self, user_id: int, city: City) -> None: ...
 
 
