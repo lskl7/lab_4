@@ -324,6 +324,12 @@ async def show_countries(query: CallbackQuery, service: CityService, page: int) 
     )
 
 
+async def countries_callback(
+    query: CallbackQuery, state: FSMContext, service: CityService
+) -> None:
+    await query.answer()
+    await state.clear()
+    await show_countries(query, service, int(query.data.split(":")[1]))
 
 
 
