@@ -168,6 +168,8 @@ class GeoNamesClient:
                 )[:5]
         return []
 
+    async def get(self, city_id: int) -> City:
+        return self._city(await self._request("getJSON", geonameId=city_id))
 
 
 
