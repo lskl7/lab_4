@@ -262,5 +262,41 @@ def favorites_keyboard(
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
+def card(city: City, details: CityDetails | None = None) -> str:
+    population = (
+        f"{city.population:,}".replace(",", " ")
+        if city.population is not None
+        else "нет данных"
+    )
+    region = (
+        f"📌 Регион: {escape(city.region)}\n"
+        if city.region and city.region != city.name
+        else ""
+    )
+    text = (
+        f"🏙 <b>{escape(city.name)}</b>\n"
+        f"{flag(city.country_code)} {escape(city.country)}\n\n"
+        f"{region}👥 Население: <b>{population}</b>\n"
+        f"🌐 Координаты: {city.latitude:.4f}, {city.longitude:.4f}\n"
+        f"🕒 Часовой пояс: {escape(city.timezone)}"
+    )
+
+    if details is not None:
+        if details.local_time:
+            text += f"\n🕰 Местное время: <b>{escape(details.local_time)}</b>"
+        if details.sunrise or details.sunset:
+            text += "\n🌅 Восход: " + escape(details.sunrise or "нет данных")
+            text += "\n🌇 Закат: " + escape(details.sunset or "нет данных")
+            text += "\n<i>Время указано по местному часовому поясу.</i>"
+        else:
+            text += "\n🌅 Восход и закат: нет данных на сегодня"
+        if details.article:
+            if details.article.summary:
+                text += "\n\n📝 " + escape(details.article.summary)
+            text += (
+                f'\n<a href="{escape(details.article.url, quote=True)}">'
+                "Читать в Википедии</a>"
+            )
+    return text
 
 
