@@ -16,5 +16,6 @@ class CityProvider(Protocol):
 
     async def nearest(self, latitude: float, longitude: float) -> list[City]: ...
 
+    async def top(self, country: str | None, limit: int) -> list[City]: ...
 
 
