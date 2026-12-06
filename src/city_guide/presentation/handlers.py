@@ -45,6 +45,11 @@ async def start(message: Message, state: FSMContext) -> None:
     await message.answer(views.WELCOME, reply_markup=views.menu())
 
 
+async def home(message: Message, state: FSMContext) -> None:
+    await state.clear()
+    await message.answer(
+        "🏠 <b>Главное меню</b>\n\nКуда отправимся дальше?", reply_markup=views.menu()
+    )
 
 
 
