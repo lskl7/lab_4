@@ -256,6 +256,12 @@ async def location(message: Message, state: FSMContext, service: CityService) ->
     await state.clear()
 
 
+async def coordinates(
+    message: Message, state: FSMContext, service: CityService
+) -> None:
+    latitude, longitude = parse_coordinates(message.text or "")
+    await show_nearby(message, service, latitude, longitude)
+    await state.clear()
 
 
 
