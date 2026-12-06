@@ -22,6 +22,7 @@ class CityProvider(Protocol):
 class UserRepository(Protocol):
     def settings(self, user_id: int) -> Settings: ...
 
+    def save_settings(self, user_id: int, settings: Settings) -> None: ...
 
 
 
