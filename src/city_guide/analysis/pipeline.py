@@ -73,6 +73,40 @@ def read_snapshot(path: Path) -> pd.DataFrame:
         return pd.read_csv(source, sep="\t", names=COLUMNS, dtype="string")
 
 
+def prepare(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    frame = raw.copy()
+    stats = {"raw_rows": len(frame), "raw_missing": frame.isna().sum().to_dict()}
+    numeric = ["geoname_id", "latitude", "longitude", "population", "elevation", "dem"]
+    for column in numeric:
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame["modified_at"] = pd.to_datetime(frame["modified_at"], errors="coerce")
+    for column in ["name", "country_code", "timezone"]:
+        frame[column] = frame[column].str.strip().replace("", pd.NA)
+    valid = (
+        frame["geoname_id"].gt(0)
+        & frame["geoname_id"].mod(1).eq(0)
+        & frame["name"].notna()
+        & frame["country_code"].str.fullmatch(r"[A-Z]{2}").fillna(False)
+        & frame["feature_class"].eq("P")
+        & frame["latitude"].between(-90, 90)
+        & frame["longitude"].between(-180, 180)
+        & frame["population"].gt(0)
+        & frame["population"].mod(1).eq(0)
+    ).fillna(False)
+    stats["invalid_rows"] = int((~valid).sum())
+    frame = frame.loc[valid].sort_values("modified_at", na_position="first")
+    stats["duplicate_ids"] = int(frame.duplicated("geoname_id").sum())
+    frame = frame.drop_duplicates("geoname_id", keep="last").copy()
+    frame = frame.sort_values("geoname_id").reset_index(drop=True)
+    frame[["geoname_id", "population"]] = frame[["geoname_id", "population"]].astype(
+        "int64"
+    )
+    frame["abs_latitude"] = frame["latitude"].abs().astype(float)
+    frame["log10_population"] = np.log10(frame["population"].astype(float))
+    stats["clean_rows"] = len(frame)
+    stats["countries"] = int(frame["country_code"].nunique())
+    stats["clean_missing"] = frame.isna().sum().to_dict()
+    return frame, stats
 
 
 
