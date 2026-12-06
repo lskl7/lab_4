@@ -4,12 +4,12 @@ from city_guide.domain.models import City, CityDetails, Country, Place, Settings
 
 
 class CityProvider(Protocol):
+    async def details(self, city: City) -> CityDetails: ...
 
 
 
 
 
 
-    pass
 
 
