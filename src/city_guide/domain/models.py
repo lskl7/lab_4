@@ -5,6 +5,8 @@ class CityGuideError(Exception):
     pass
 
 
+class ValidationError(CityGuideError):
+    pass
 
 
 
