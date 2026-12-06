@@ -38,5 +38,13 @@ class Country:
     name: str
 
 
+@dataclass(frozen=True)
+class Place:
+    title: str
+    summary: str
+    url: str
+    latitude: float
+    longitude: float
+    thumbnail: str = ""
 
 
