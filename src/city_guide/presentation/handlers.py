@@ -40,6 +40,9 @@ def user_id(message: Message) -> int:
     return message.from_user.id
 
 
+async def start(message: Message, state: FSMContext) -> None:
+    await state.clear()
+    await message.answer(views.WELCOME, reply_markup=views.menu())
 
 
 
