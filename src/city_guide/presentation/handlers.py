@@ -34,6 +34,10 @@ class NearbyForm(StatesGroup):
     coordinates = State()
 
 
+def user_id(message: Message) -> int:
+    if message.from_user is None:
+        raise ValidationError("Открой личный чат с ботом, чтобы продолжить.")
+    return message.from_user.id
 
 
 
