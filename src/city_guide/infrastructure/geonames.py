@@ -187,6 +187,25 @@ class GeoNamesClient:
             or (item.get("countryCode"), item.get("adminCode1")) not in city_regions
         ]
 
+    async def nearest(self, latitude: float, longitude: float) -> list[City]:
+        data = await self._request(
+            "findNearbyPlaceNameJSON",
+            lat=latitude,
+            lng=longitude,
+            radius=300,
+            maxRows=100,
+            cities="cities15000",
+        )
+        cities = [
+            self._city(item) for item in self._separate_cities(self._city_items(data))
+        ]
+        unique = {city.geoname_id: city for city in cities}
+        return sorted(
+            unique.values(),
+            key=lambda city: distance_km(
+                latitude, longitude, city.latitude, city.longitude
+            ),
+        )[:5]
 
 
 
