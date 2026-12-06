@@ -469,5 +469,31 @@ async def unsupported(message: Message) -> None:
     )
 
 
+async def error(event: ErrorEvent, state: FSMContext | None = None) -> bool:
+    exc = event.exception
+    if isinstance(exc, TelegramBadRequest) and "message is not modified" in exc.message:
+        return True
+    if isinstance(exc, CityGuideError):
+        text = str(exc)
+    elif isinstance(exc, sqlite3.Error):
+        LOGGER.error("Ошибка хранилища: %s", type(exc).__name__)
+        text = "Не получилось сохранить данные. Попробуй ещё раз чуть позже."
+    else:
+        LOGGER.error("Ошибка обработчика: %s", type(exc).__name__)
+        text = "Не получилось выполнить действие. Попробуй ещё раз."
+    message = event.update.message
+    if event.update.callback_query:
+        message = event.update.callback_query.message
+    if isinstance(message, Message):
+        try:
+            keyboard = (
+                views.cancel_menu()
+                if state is not None and await state.get_state()
+                else views.menu()
+            )
+            await message.answer("⚠️ " + escape(text), reply_markup=keyboard)
+        except TelegramAPIError:
+            LOGGER.warning("Не удалось доставить сообщение об ошибке.")
+    return True
 
 
