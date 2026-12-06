@@ -13,6 +13,9 @@ from city_guide.domain.ports import CityProvider, UserRepository
 
 
 class CityService:
+    def __init__(self, provider: CityProvider, users: UserRepository):
+        self.provider = provider
+        self.users = users
 
 
 
@@ -22,4 +25,3 @@ class CityService:
 
 
 
-    pass
