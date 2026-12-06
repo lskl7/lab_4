@@ -10,6 +10,7 @@ class CityProvider(Protocol):
 
     async def countries(self) -> list[Country]: ...
 
+    async def search(self, query: str, country: str | None) -> list[City]: ...
 
 
 
