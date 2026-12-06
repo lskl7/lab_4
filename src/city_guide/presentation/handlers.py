@@ -163,6 +163,9 @@ async def show_favorites(
     )
 
 
+async def favorites(message: Message, state: FSMContext, service: CityService) -> None:
+    await state.clear()
+    await show_favorites(message, service, user_id(message))
 
 
 
