@@ -13,6 +13,17 @@ class ProviderError(CityGuideError):
     pass
 
 
+@dataclass(frozen=True)
+class City:
+    geoname_id: int
+    name: str
+    country: str
+    country_code: str
+    region: str
+    latitude: float
+    longitude: float
+    population: int | None
+    timezone: str
 
 
 
