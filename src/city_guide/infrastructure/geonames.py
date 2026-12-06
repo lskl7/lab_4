@@ -79,6 +79,9 @@ class GeoNamesClient:
         except (KeyError, TypeError, ValueError, AttributeError) as exc:
             raise ProviderError("GeoNames вернул неполную карточку города.") from exc
 
+    @staticmethod
+    def _normalize(value: str) -> str:
+        return " ".join(value.casefold().replace("ё", "е").split())
 
 
 
