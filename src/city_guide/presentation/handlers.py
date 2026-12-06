@@ -414,6 +414,39 @@ async def near_callback(
     await state.clear()
 
 
+async def favorite_callback(query: CallbackQuery, service: CityService) -> None:
+    await query.answer()
+    if not isinstance(query.message, Message):
+        return
+    _, action, raw_id = query.data.split(":")
+    city_id = int(raw_id)
+    if action == "add":
+        await service.favorite(query.from_user.id, city_id)
+        city = next(
+            city
+            for city in service.users.favorites(query.from_user.id)
+            if city.geoname_id == city_id
+        )
+        saved = True
+    else:
+        city = next(
+            (
+                city
+                for city in service.users.favorites(query.from_user.id)
+                if city.geoname_id == city_id
+            ),
+            None,
+        )
+        service.users.remove_favorite(query.from_user.id, city_id)
+        saved = False
+    if city is not None:
+        await query.message.edit_reply_markup(
+            reply_markup=views.city_keyboard(city, saved)
+        )
+    else:
+        await query.message.answer(
+            "⭐ Город уже удалён из избранного. Открой его карточку через поиск."
+        )
 
 
 
