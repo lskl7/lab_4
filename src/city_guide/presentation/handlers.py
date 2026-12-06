@@ -310,6 +310,18 @@ async def navigation_callback(
         )
 
 
+async def show_countries(query: CallbackQuery, service: CityService, page: int) -> None:
+    if not isinstance(query.message, Message):
+        return
+    countries = await service.countries()
+    views.COUNTRY_NAMES.update({country.code: country.name for country in countries})
+    await query.message.edit_text(
+        "🌍 <b>Где будем искать?</b>\n\nВыбери страну или весь мир. "
+        "На следующей странице есть ещё варианты.",
+        reply_markup=views.countries_keyboard(
+            countries, page, service.users.settings(query.from_user.id).country
+        ),
+    )
 
 
 
