@@ -247,6 +247,13 @@ async def show_nearby(
     )
 
 
+async def location(message: Message, state: FSMContext, service: CityService) -> None:
+    if message.location is None:
+        return
+    await show_nearby(
+        message, service, message.location.latitude, message.location.longitude
+    )
+    await state.clear()
 
 
 
