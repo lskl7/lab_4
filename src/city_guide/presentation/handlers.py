@@ -140,6 +140,27 @@ async def settings(message: Message, state: FSMContext, service: CityService) ->
     )
 
 
+async def show_favorites(
+    message: Message, service: CityService, uid: int, page: int = 0
+) -> None:
+    cities = service.users.favorites(uid)
+    if not cities:
+        await message.answer(
+            "⭐ <b>Здесь будут любимые города</b>\n\nНайди город и нажми "
+            "«⭐ В избранное» под его карточкой.",
+            reply_markup=views.menu(),
+        )
+        return
+    pages = (len(cities) + 4) // 5
+    page = max(0, min(page, pages - 1))
+    await message.answer(
+        f"⭐ <b>Твоё избранное</b>\n\nГородов: {len(cities)} · "
+        f"Страница {page + 1} из {pages}\n"
+        "Выбери город, чтобы открыть карточку.",
+        reply_markup=views.favorites_keyboard(
+            cities[page * 5 : (page + 1) * 5], page, len(cities)
+        ),
+    )
 
 
 
