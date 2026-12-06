@@ -207,6 +207,17 @@ class GeoNamesClient:
             ),
         )[:5]
 
+    async def top(self, country: str | None, limit: int) -> list[City]:
+        params = {
+            "featureClass": "P",
+            "featureCode": self.CITY_CODES,
+            "cities": "cities15000",
+            "orderby": "population",
+            "maxRows": limit,
+        }
+        if country:
+            params["country"] = country
+        return await self._list("searchJSON", **params)
 
 
 
