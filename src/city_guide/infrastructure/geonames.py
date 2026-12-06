@@ -219,6 +219,12 @@ class GeoNamesClient:
             params["country"] = country
         return await self._list("searchJSON", **params)
 
+    async def _optional_request(self, endpoint: str, **params) -> dict:
+        try:
+            return await self._request(endpoint, timeout=6, attempts=1, **params)
+        except ProviderError:
+            LOGGER.warning("Дополнительные сведения недоступны: %s", endpoint)
+            return {}
 
 
 
