@@ -171,6 +171,21 @@ class GeoNamesClient:
     async def get(self, city_id: int) -> City:
         return self._city(await self._request("getJSON", geonameId=city_id))
 
+    def _separate_cities(self, items: list[dict]) -> list[dict]:
+        city_regions = {
+            (item.get("countryCode"), item["adminCode1"])
+            for item in items
+            if item.get("fcode") in {"PPLC", "PPLA"}
+            and item.get("adminCode1")
+            and self._normalize(str(item.get("adminName1", "")))
+            == self._normalize(str(item.get("name", "")))
+        }
+        return [
+            item
+            for item in items
+            if item.get("fcode") in {"PPLC", "PPLA"}
+            or (item.get("countryCode"), item.get("adminCode1")) not in city_regions
+        ]
 
 
 
