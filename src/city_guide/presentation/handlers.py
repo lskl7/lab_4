@@ -52,6 +52,14 @@ async def home(message: Message, state: FSMContext) -> None:
     )
 
 
+async def begin_search(message: Message, state: FSMContext) -> None:
+    await state.set_state(SearchForm.query)
+    await message.answer(
+        "🔎 <b>Какой город ищем?</b>\n\nНапиши название, например "
+        "<b>Москва</b> или <b>Париж</b>. Сначала найду точные "
+        "совпадения.",
+        reply_markup=views.cancel_menu(),
+    )
 
 
 
