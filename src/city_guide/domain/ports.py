@@ -8,6 +8,7 @@ class CityProvider(Protocol):
 
     async def places(self, city: City) -> list[Place]: ...
 
+    async def countries(self) -> list[Country]: ...
 
 
 
