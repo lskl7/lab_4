@@ -26,6 +26,11 @@ class SQLiteUsers:
                 );
             """)
 
+    def settings(self, user_id: int) -> Settings:
+        row = self.connection.execute(
+            "SELECT country, rating_limit FROM settings WHERE user_id = ?", (user_id,)
+        ).fetchone()
+        return Settings(*row) if row else Settings()
 
 
 
