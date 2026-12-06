@@ -287,4 +287,55 @@ class GeoNamesClient:
         except ValueError:
             return ""
 
+    async def details(self, city: City) -> CityDetails:
+        wiki, clock = await asyncio.gather(
+            self._optional_request("wikipediaSearchJSON", title=city.name, maxRows=10),
+            self._optional_request(
+                "timezoneJSON", lat=city.latitude, lng=city.longitude
+            ),
+        )
+        items = wiki.get("geonames", [])
+        wiki = (
+            {
+                "geonames": [
+                    item
+                    for item in items
+                    if isinstance(item, dict)
+                    and (
+                        str(item.get("geoNameId")) == str(city.geoname_id)
+                        or item.get("feature") in {"city", "adm1st", "adm2nd"}
+                    )
+                ]
+            }
+            if isinstance(items, list)
+            else {}
+        )
+        articles = self._articles(wiki, city, radius=30)
+        matches = [
+            article
+            for article in articles
+            if self._normalize(article.title.split(" (")[0])
+            == self._normalize(city.name)
+        ]
+        article = min(
+            matches,
+            key=lambda a: distance_km(
+                city.latitude, city.longitude, a.latitude, a.longitude
+            ),
+            default=None,
+        )
+        local_time = self._date_time(clock.get("time"))
+        if not local_time:
+            try:
+                local_time = datetime.now(ZoneInfo(city.timezone)).strftime(
+                    "%d.%m.%Y %H:%M"
+                )
+            except (ZoneInfoNotFoundError, ValueError):
+                pass
+        return CityDetails(
+            article=article,
+            local_time=local_time,
+            sunrise=self._date_time(clock.get("sunrise")),
+            sunset=self._date_time(clock.get("sunset")),
+        )
 
