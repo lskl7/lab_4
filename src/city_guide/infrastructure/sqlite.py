@@ -54,5 +54,11 @@ class SQLiteUsers:
                 ),
             )
 
+    def favorites(self, user_id: int) -> list[City]:
+        rows = self.connection.execute(
+            "SELECT city_json FROM favorites WHERE user_id = ? ORDER BY city_id",
+            (user_id,),
+        ).fetchall()
+        return [City(**json.loads(row[0])) for row in rows]
 
 
