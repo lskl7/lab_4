@@ -83,6 +83,25 @@ async def show_city(
     )
 
 
+async def search(message: Message, state: FSMContext, service: CityService) -> None:
+    cities = await service.search(user_id(message), message.text or "")
+    await state.clear()
+    if not cities:
+        await message.answer(
+            "🔎 <b>Такой город пока не нашёл</b>\n\nПроверь название или "
+            "выбери другую страну в настройках.",
+            reply_markup=views.menu(),
+        )
+        return
+    await message.answer("🔎 <b>Результат поиска</b>", reply_markup=views.menu())
+    if len(cities) == 1:
+        await show_city(message, cities[0], service, user_id(message))
+    else:
+        await message.answer(
+            "🏙 <b>Есть несколько подходящих городов</b>\n\nВыбери "
+            "нужный вариант. Флаг и регион помогут их различить.",
+            reply_markup=views.choices_keyboard(cities),
+        )
 
 
 
