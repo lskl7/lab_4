@@ -300,3 +300,24 @@ def card(city: City, details: CityDetails | None = None) -> str:
     return text
 
 
+def places_text(city: City, places: list[Place]) -> str:
+    lines = [f"🏛 <b>Интересные места · {escape(city.name)}</b>", ""]
+    if not places:
+        lines.append("Пока нет описаний мест поблизости для этого города.")
+    for i, place in enumerate(places, 1):
+        distance = distance_km(
+            city.latitude, city.longitude, place.latitude, place.longitude
+        )
+        lines.append(
+            f'{i}. <a href="{escape(place.url, quote=True)}">'
+            f"{escape(place.title)}</a> · {distance:.1f} км"
+        )
+        if place.summary:
+            lines.append(
+                escape(place.summary[:220]) + ("…" if len(place.summary) > 220 else "")
+            )
+        lines.append("")
+    lines.append(
+        "📚 Статьи Википедии поблизости. Расстояния — от центра города по прямой."
+    )
+    return "\n".join(lines)
