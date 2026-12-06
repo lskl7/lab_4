@@ -68,3 +68,5 @@ class SQLiteUsers:
                 (user_id, city_id),
             )
 
+    def close(self) -> None:
+        self.connection.close()
