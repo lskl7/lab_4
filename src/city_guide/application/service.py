@@ -41,5 +41,16 @@ class CityService:
         settings = self.users.settings(user_id)
         return await self.provider.top(settings.country, settings.limit)
 
+    def set_country(self, user_id: int, value: str) -> Settings:
+        value = value.strip().upper()
+        if value != "ALL" and not re.fullmatch(r"[A-Z]{2}", value):
+            raise ValidationError(
+                "Укажите код страны из двух букв, например RU, или ALL."
+            )
+        settings = replace(
+            self.users.settings(user_id), country=None if value == "ALL" else value
+        )
+        self.users.save_settings(user_id, settings)
+        return settings
 
 
