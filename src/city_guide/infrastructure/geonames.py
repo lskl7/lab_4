@@ -244,6 +244,39 @@ class GeoNamesClient:
             return ""
         return urlunsplit(("https", parsed.netloc, parsed.path, parsed.query, ""))
 
+    def _articles(self, data: dict, city: City, radius: float) -> list[Place]:
+        items = data.get("geonames", [])
+        if not isinstance(items, list):
+            return []
+        result = {}
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            try:
+                lat, lng = float(item["lat"]), float(item["lng"])
+                url = self._web_url(item.get("wikipediaUrl"))
+                title = str(item.get("title") or "").strip()
+                if (
+                    not (-90 <= lat <= 90 and -180 <= lng <= 180)
+                    or not url
+                    or not title
+                ):
+                    continue
+                if item.get("countryCode") and item["countryCode"] != city.country_code:
+                    continue
+                if distance_km(city.latitude, city.longitude, lat, lng) > radius:
+                    continue
+                result[url] = Place(
+                    title=title[:150],
+                    summary=" ".join(str(item.get("summary") or "").split())[:450],
+                    url=url,
+                    latitude=lat,
+                    longitude=lng,
+                    thumbnail=self._web_url(item.get("thumbnailImg"), image=True),
+                )
+            except (KeyError, ValueError, TypeError):
+                continue
+        return list(result.values())
 
 
 
