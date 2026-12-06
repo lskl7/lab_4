@@ -62,6 +62,15 @@ def download(path: Path) -> None:
     )
 
 
+def read_snapshot(path: Path) -> pd.DataFrame:
+    manifest_path = path.with_suffix(".json")
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual != manifest["sha256"]:
+            raise ValueError("Контрольная сумма архива не совпадает с манифестом.")
+    with zipfile.ZipFile(path) as archive, archive.open("cities15000.txt") as source:
+        return pd.read_csv(source, sep="\t", names=COLUMNS, dtype="string")
 
 
 
