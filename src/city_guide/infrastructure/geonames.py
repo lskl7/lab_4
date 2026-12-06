@@ -339,3 +339,43 @@ class GeoNamesClient:
             sunset=self._date_time(clock.get("sunset")),
         )
 
+    async def places(self, city: City) -> list[Place]:
+        data = await self._optional_request(
+            "findNearbyWikipediaJSON",
+            lat=city.latitude,
+            lng=city.longitude,
+            radius=5,
+            maxRows=30,
+        )
+        if not isinstance(data.get("geonames"), list):
+            data = await self._request(
+                "wikipediaBoundingBoxJSON",
+                timeout=8,
+                attempts=1,
+                north=min(90, city.latitude + 0.08),
+                south=max(-90, city.latitude - 0.08),
+                east=min(180, city.longitude + 0.25),
+                west=max(-180, city.longitude - 0.25),
+                maxRows=50,
+            )
+        items = data.get("geonames", [])
+        if not isinstance(items, list):
+            raise ProviderError(
+                "Не получилось загрузить интересные места. Попробуй ещё раз."
+            )
+        data = {
+            "geonames": [
+                item
+                for item in items
+                if isinstance(item, dict)
+                and item.get("feature")
+                in {"landmark", "edu", "mountain", "waterbody", "forest", "isle"}
+            ]
+        }
+        articles = self._articles(data, city, radius=10)
+        return sorted(
+            articles,
+            key=lambda a: distance_km(
+                city.latitude, city.longitude, a.latitude, a.longitude
+            ),
+        )[:5]
