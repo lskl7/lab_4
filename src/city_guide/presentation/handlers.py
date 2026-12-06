@@ -215,6 +215,36 @@ async def begin_coordinates(message: Message, state: FSMContext) -> None:
     )
 
 
+async def show_nearby(
+    message: Message,
+    service: CityService,
+    latitude: float,
+    longitude: float,
+    exclude: int | None = None,
+) -> None:
+    cities = [
+        city
+        for city in await service.nearest(latitude, longitude)
+        if city.geoname_id != exclude
+    ]
+    await message.answer("📍 <b>Поиск поблизости</b>", reply_markup=views.menu())
+    if not cities:
+        await message.answer(
+            "🧭 <b>Рядом пока нет подходящих городов</b>\n\nПопробуй "
+            "выбрать другую точку. Ищу города из справочника в "
+            "радиусе до 300 км."
+        )
+        return
+    distances = [
+        distance_km(latitude, longitude, city.latitude, city.longitude)
+        for city in cities
+    ]
+    await message.answer(
+        "📍 <b>Города поблизости</b>\n\nРасстояния указаны по "
+        "прямой, до центра города. Выбери город, чтобы узнать о "
+        "нём больше.",
+        reply_markup=views.choices_keyboard(cities, distances=distances),
+    )
 
 
 
