@@ -82,6 +82,12 @@ def menu() -> ReplyKeyboardMarkup:
     )
 
 
+def cancel_menu() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text=CANCEL), KeyboardButton(text=HOME)]],
+        resize_keyboard=True,
+        input_field_placeholder="Например, Москва",
+    )
 
 
 
