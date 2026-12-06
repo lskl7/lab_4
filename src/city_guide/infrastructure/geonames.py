@@ -278,5 +278,13 @@ class GeoNamesClient:
                 continue
         return list(result.values())
 
+    @staticmethod
+    def _date_time(value: object) -> str:
+        try:
+            return datetime.strptime(str(value), "%Y-%m-%d %H:%M").strftime(
+                "%d.%m.%Y %H:%M"
+            )
+        except ValueError:
+            return ""
 
 
