@@ -26,6 +26,11 @@ class CityService:
     async def countries(self) -> list[Country]:
         return await self.provider.countries()
 
+    async def search(self, user_id: int, query: str) -> list[City]:
+        query = query.strip()
+        if not 2 <= len(query) <= 100:
+            raise ValidationError("Название должно содержать от 2 до 100 символов.")
+        return await self.provider.search(query, self.users.settings(user_id).country)
 
 
 
