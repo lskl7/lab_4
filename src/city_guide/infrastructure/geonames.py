@@ -83,6 +83,13 @@ class GeoNamesClient:
     def _normalize(value: str) -> str:
         return " ".join(value.casefold().replace("ё", "е").split())
 
+    def _city_items(self, data: dict) -> list[dict]:
+        items = data.get("geonames")
+        if not isinstance(items, list) or any(
+            not isinstance(item, dict) for item in items
+        ):
+            raise ProviderError("Справочник вернул некорректный список городов.")
+        return [item for item in items if item.get("fcode") in self.CITY_CODES]
 
 
 
