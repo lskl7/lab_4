@@ -9,6 +9,8 @@ class ValidationError(CityGuideError):
     pass
 
 
+class ProviderError(CityGuideError):
+    pass
 
 
 
