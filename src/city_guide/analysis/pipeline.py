@@ -109,6 +109,23 @@ def prepare(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     return frame, stats
 
 
+def hypothesis(frame: pd.DataFrame) -> dict:
+    if len(frame) < 3:
+        raise ValueError("Для исследования нужны как минимум три корректных города.")
+    if frame["population"].nunique() < 2 or frame["abs_latitude"].nunique() < 2:
+        raise ValueError("Проверка корреляции невозможна для постоянного признака.")
+    rho = frame["population"].corr(frame["abs_latitude"], method="spearman")
+    result = spearmanr(frame["population"], frame["abs_latitude"])
+    alpha = 0.05
+    return {
+        "h0": "Ранговая корреляция населения и абсолютной широты равна нулю.",
+        "h1": "Ранговая корреляция населения и абсолютной широты отличается от нуля.",
+        "n": len(frame),
+        "rho": float(rho),
+        "p_value": float(result.pvalue),
+        "alpha": alpha,
+        "reject_h0": bool(result.pvalue < alpha),
+    }
 
 
 
