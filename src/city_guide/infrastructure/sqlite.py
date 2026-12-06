@@ -7,10 +7,27 @@ from city_guide.domain.models import City, Settings
 
 
 class SQLiteUsers:
+    def __init__(self, path: str):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.connection = sqlite3.connect(path)
+        with self.connection:
+            self.connection.executescript("""
+                CREATE TABLE IF NOT EXISTS settings (
+                    user_id INTEGER PRIMARY KEY,
+                    country TEXT,
+                    rating_limit INTEGER NOT NULL DEFAULT 5
+                        CHECK (rating_limit IN (3, 5, 10))
+                );
+                CREATE TABLE IF NOT EXISTS favorites (
+                    user_id INTEGER NOT NULL,
+                    city_id INTEGER NOT NULL,
+                    city_json TEXT NOT NULL,
+                    PRIMARY KEY (user_id, city_id)
+                );
+            """)
 
 
 
 
 
 
-    pass
