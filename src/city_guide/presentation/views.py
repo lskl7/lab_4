@@ -65,6 +65,8 @@ def flag(code: str) -> str:
     )
 
 
+def country_label(code: str | None) -> str:
+    return f"{flag(code)} {COUNTRY_NAMES.get(code, code)}" if code else "🌍 Весь мир"
 
 
 
