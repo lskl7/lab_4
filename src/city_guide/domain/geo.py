@@ -25,3 +25,14 @@ def parse_coordinates(value: str) -> tuple[float, float]:
     return latitude, longitude
 
 
+def distance_km(
+    latitude: float, longitude: float, other_lat: float, other_lng: float
+) -> float:
+    lat1, lat2 = math.radians(latitude), math.radians(other_lat)
+    dlat = lat2 - lat1
+    dlng = math.radians(other_lng - longitude)
+    value = (
+        math.sin(dlat / 2) ** 2
+        + math.cos(lat1) * math.cos(lat2) * math.sin(dlng / 2) ** 2
+    )
+    return 6371.0088 * 2 * math.asin(math.sqrt(min(1, max(0, value))))
