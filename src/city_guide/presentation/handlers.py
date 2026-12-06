@@ -332,6 +332,23 @@ async def countries_callback(
     await show_countries(query, service, int(query.data.split(":")[1]))
 
 
+async def country_callback(
+    query: CallbackQuery, state: FSMContext, service: CityService
+) -> None:
+    await query.answer()
+    if not isinstance(query.message, Message):
+        return
+    await state.clear()
+    code = query.data.split(":")[1]
+    countries = await service.countries()
+    if code != "ALL" and code not in {country.code for country in countries}:
+        raise ValidationError("Эта страна недоступна. Открой список стран заново.")
+    views.COUNTRY_NAMES.update({country.code: country.name for country in countries})
+    value = service.set_country(query.from_user.id, code)
+    await query.message.edit_text(
+        "✅ <b>Страна сохранена</b>\n\n" + views.settings_text(value),
+        reply_markup=views.settings_keyboard(),
+    )
 
 
 
