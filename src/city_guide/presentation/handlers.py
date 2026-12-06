@@ -376,6 +376,29 @@ async def city_callback(
     await show_city(query.message, city, service, query.from_user.id)
 
 
+async def places_callback(
+    query: CallbackQuery, state: FSMContext, service: CityService
+) -> None:
+    await query.answer()
+    if not isinstance(query.message, Message):
+        return
+    await state.clear()
+    city = await service.provider.get(int(query.data.split(":")[1]))
+    places = await service.places(city)
+    await query.message.answer(
+        views.places_text(city, places),
+        reply_markup=InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(
+                        text="🏙 К карточке города",
+                        callback_data=f"city:{city.geoname_id}",
+                    )
+                ]
+            ]
+        ),
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
+    )
 
 
 
