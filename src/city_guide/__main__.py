@@ -40,5 +40,20 @@ async def run_bot(token: str, username: str, database: str) -> None:
             users.close()
 
 
+def main() -> None:
+    load_dotenv()
+    token = os.getenv("TELEGRAM_BOT_TOKEN")
+    username = os.getenv("GEONAMES_USERNAME")
+    if not token or not username:
+        raise SystemExit("Заполните TELEGRAM_BOT_TOKEN и GEONAMES_USERNAME в .env.")
+    logging.basicConfig(level=logging.INFO)
+    try:
+        asyncio.run(
+            run_bot(token, username, os.getenv("DATABASE_PATH", "data/users.sqlite3"))
+        )
+    except KeyboardInterrupt:
+        pass
 
 
+if __name__ == "__main__":
+    main()
