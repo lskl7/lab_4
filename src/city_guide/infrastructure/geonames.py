@@ -16,6 +16,10 @@ class GeoNamesClient:
     CITY_CODES = ("PPLC", "PPLA", "PPLA2", "PPLA3", "PPLA4", "PPLA5", "PPL")
     BASE_URL = "https://secure.geonames.org"
 
+    def __init__(self, username: str, client: httpx.AsyncClient):
+        self.username = username
+        self.client = client
+        self._countries: list[Country] | None = None
 
 
 
