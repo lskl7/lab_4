@@ -32,6 +32,10 @@ class Settings:
     limit: int = 5
 
 
+@dataclass(frozen=True)
+class Country:
+    code: str
+    name: str
 
 
 
