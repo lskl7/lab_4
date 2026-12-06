@@ -29,6 +29,9 @@ class SearchForm(StatesGroup):
     query = State()
 
 
+class NearbyForm(StatesGroup):
+    city = State()
+    coordinates = State()
 
 
 
