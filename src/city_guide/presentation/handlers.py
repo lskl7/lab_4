@@ -205,6 +205,14 @@ async def begin_nearby_city(message: Message, state: FSMContext) -> None:
     )
 
 
+async def begin_coordinates(message: Message, state: FSMContext) -> None:
+    await state.set_state(NearbyForm.coordinates)
+    await message.answer(
+        "🧭 <b>Введи координаты</b>\n\nСначала широту, затем "
+        "долготу.\nПример: <code>55.75, 37.61</code>\n\nМожно "
+        "скопировать координаты из приложения карт.",
+        reply_markup=views.cancel_menu(),
+    )
 
 
 
