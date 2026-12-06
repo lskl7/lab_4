@@ -60,3 +60,6 @@ class CityService:
         self.users.save_settings(user_id, settings)
         return settings
 
+    async def favorite(self, user_id: int, city_id: int) -> None:
+        city = await self.provider.get(city_id)
+        self.users.add_favorite(user_id, city)
