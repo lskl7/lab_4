@@ -365,6 +365,15 @@ async def limit_callback(
     )
 
 
+async def city_callback(
+    query: CallbackQuery, state: FSMContext, service: CityService
+) -> None:
+    await query.answer()
+    if not isinstance(query.message, Message):
+        return
+    await state.clear()
+    city = await service.provider.get(int(query.data.split(":")[1]))
+    await show_city(query.message, city, service, query.from_user.id)
 
 
 
