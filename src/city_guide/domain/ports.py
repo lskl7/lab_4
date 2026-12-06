@@ -14,6 +14,7 @@ class CityProvider(Protocol):
 
     async def get(self, city_id: int) -> City: ...
 
+    async def nearest(self, latitude: float, longitude: float) -> list[City]: ...
 
 
 
