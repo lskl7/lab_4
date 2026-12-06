@@ -100,6 +100,14 @@ def location_menu() -> ReplyKeyboardMarkup:
     )
 
 
+def settings_text(value: Settings) -> str:
+    return (
+        "⚙️ <b>Твои настройки</b>\n\n"
+        f"🌍 Страна поиска: <b>{escape(country_label(value.country))}</b>\n"
+        f"🏆 Городов в рейтинге: <b>{value.limit}</b>\n\n"
+        "Выбери, что изменить. Страна влияет на поиск и рейтинг; "
+        "ближайшие города ищутся без границ."
+    )
 
 
 
