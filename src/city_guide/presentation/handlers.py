@@ -461,6 +461,12 @@ async def favorites_callback(
     )
 
 
+async def unsupported(message: Message) -> None:
+    await message.answer(
+        "👋 Управляй ботом с помощью кнопок. Для поиска можно "
+        "просто написать название города.",
+        reply_markup=views.menu(),
+    )
 
 
 
