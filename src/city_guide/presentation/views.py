@@ -128,6 +128,43 @@ def settings_keyboard() -> InlineKeyboardMarkup:
     )
 
 
+def countries_keyboard(
+    countries: list[Country], page: int, selected: str | None
+) -> InlineKeyboardMarkup:
+    size = 12
+    pages = max(1, (len(countries) + size - 1) // size)
+    page = max(0, min(page, pages - 1))
+    rows = [
+        [
+            InlineKeyboardButton(
+                text=("✅ " if selected is None else "") + "🌍 Весь мир",
+                callback_data="country:ALL",
+            )
+        ]
+    ]
+    buttons = [
+        InlineKeyboardButton(
+            text=("✅ " if c.code == selected else "") + f"{flag(c.code)} {c.name}",
+            callback_data=f"country:{c.code}",
+        )
+        for c in countries[page * size : (page + 1) * size]
+    ]
+    rows.extend([buttons[i : i + 2] for i in range(0, len(buttons), 2)])
+    nav = []
+    if page:
+        nav.append(
+            InlineKeyboardButton(text="⬅️ Назад", callback_data=f"countries:{page - 1}")
+        )
+    if page + 1 < pages:
+        nav.append(
+            InlineKeyboardButton(text="Дальше ➡️", callback_data=f"countries:{page + 1}")
+        )
+    if nav:
+        rows.append(nav)
+    rows.append(
+        [InlineKeyboardButton(text="⚙️ К настройкам", callback_data="nav:settings")]
+    )
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 
