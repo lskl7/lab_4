@@ -37,6 +37,9 @@ class CityService:
             raise ValidationError("Координаты выходят за допустимый диапазон.")
         return await self.provider.nearest(latitude, longitude)
 
+    async def top(self, user_id: int) -> list[City]:
+        settings = self.users.settings(user_id)
+        return await self.provider.top(settings.country, settings.limit)
 
 
 
