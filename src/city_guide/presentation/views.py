@@ -211,6 +211,28 @@ def city_keyboard(city: City, saved: bool = False) -> InlineKeyboardMarkup:
     )
 
 
+def choices_keyboard(
+    cities: list[City], action: str = "city", distances: list[float] | None = None
+) -> InlineKeyboardMarkup:
+    rows = []
+    for i, city in enumerate(cities):
+        detail = (
+            f" · {distances[i]:.1f} км"
+            if distances is not None
+            else f" · {city.region}"
+            if city.region and city.region != city.name
+            else ""
+        )
+        label = f"{flag(city.country_code)} {city.name}{detail}"
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text=label[:90], callback_data=f"{action}:{city.geoname_id}"
+                )
+            ]
+        )
+    rows.append([InlineKeyboardButton(text=HOME, callback_data="nav:home")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 
