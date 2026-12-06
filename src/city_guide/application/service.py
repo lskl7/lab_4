@@ -53,4 +53,10 @@ class CityService:
         self.users.save_settings(user_id, settings)
         return settings
 
+    def set_limit(self, user_id: int, value: str) -> Settings:
+        if value not in {"3", "5", "10"}:
+            raise ValidationError("Размер рейтинга: 3, 5 или 10.")
+        settings = replace(self.users.settings(user_id), limit=int(value))
+        self.users.save_settings(user_id, settings)
+        return settings
 
