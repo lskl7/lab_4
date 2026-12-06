@@ -282,6 +282,32 @@ async def nearby_city(
     )
 
 
+async def navigation_callback(
+    query: CallbackQuery, state: FSMContext, service: CityService
+) -> None:
+    await query.answer()
+    if not isinstance(query.message, Message):
+        return
+    await state.clear()
+    destination = query.data.split(":", 1)[1]
+    if destination == "home":
+        await home(query.message, state)
+    elif destination == "search":
+        await begin_search(query.message, state)
+    elif destination == "settings":
+        await query.message.edit_text(
+            views.settings_text(service.users.settings(query.from_user.id)),
+            reply_markup=views.settings_keyboard(),
+        )
+    elif destination == "countries":
+        await show_countries(query, service, 0)
+    elif destination == "limit":
+        selected = service.users.settings(query.from_user.id).limit
+        await query.message.edit_text(
+            "🔢 <b>Сколько городов показывать в рейтинге?</b>\n\nВыбери "
+            "удобный размер списка.",
+            reply_markup=views.limit_keyboard(selected),
+        )
 
 
 
