@@ -69,6 +69,17 @@ def country_label(code: str | None) -> str:
     return f"{flag(code)} {COUNTRY_NAMES.get(code, code)}" if code else "🌍 Весь мир"
 
 
+def menu() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text=SEARCH), KeyboardButton(text=RATING)],
+            [KeyboardButton(text=FAVORITES), KeyboardButton(text=NEARBY)],
+            [KeyboardButton(text=SETTINGS), KeyboardButton(text=ABOUT)],
+        ],
+        resize_keyboard=True,
+        is_persistent=True,
+        input_field_placeholder="Выбери действие или напиши название города",
+    )
 
 
 
