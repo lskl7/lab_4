@@ -104,6 +104,32 @@ async def search(message: Message, state: FSMContext, service: CityService) -> N
         )
 
 
+async def top(message: Message, state: FSMContext, service: CityService) -> None:
+    await state.clear()
+    value = service.users.settings(user_id(message))
+    cities = await service.top(user_id(message))
+    if not cities:
+        await message.answer(
+            "🏆 Рейтинг для этой страны пока недоступен. Попробуй "
+            "выбрать другую страну.",
+            reply_markup=views.menu(),
+        )
+        return
+    lines = [
+        "🏆 <b>Города по населению</b>",
+        escape(views.country_label(value.country)),
+        "",
+    ]
+    for i, city in enumerate(cities, 1):
+        medal = {1: "🥇", 2: "🥈", 3: "🥉"}.get(i, f"{i}.")
+        population = (
+            f"{city.population:,}".replace(",", " ")
+            if city.population is not None
+            else "нет данных"
+        )
+        lines.append(f"{medal} <b>{escape(city.name)}</b> · {population}")
+    lines.extend(["", "Нажми на город, чтобы открыть карточку 👇"])
+    await message.answer("\n".join(lines), reply_markup=views.choices_keyboard(cities))
 
 
 
