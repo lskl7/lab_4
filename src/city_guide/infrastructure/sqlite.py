@@ -32,6 +32,14 @@ class SQLiteUsers:
         ).fetchone()
         return Settings(*row) if row else Settings()
 
+    def save_settings(self, user_id: int, settings: Settings) -> None:
+        with self.connection:
+            self.connection.execute(
+                "INSERT INTO settings VALUES (?, ?, ?) "
+                "ON CONFLICT(user_id) DO UPDATE SET "
+                "country=excluded.country, rating_limit=excluded.rating_limit",
+                (user_id, settings.country, settings.limit),
+            )
 
 
 
