@@ -19,3 +19,9 @@ class CityProvider(Protocol):
     async def top(self, country: str | None, limit: int) -> list[City]: ...
 
 
+class UserRepository(Protocol):
+
+
+
+
+    pass
