@@ -497,3 +497,41 @@ async def error(event: ErrorEvent, state: FSMContext | None = None) -> bool:
     return True
 
 
+def create_router() -> Router:
+    router = Router(name="cities")
+    router.message.filter(F.chat.type == "private")
+    router.callback_query.filter(F.message.chat.type == "private")
+    router.message.register(start, CommandStart())
+    router.message.register(home, F.text.in_({views.HOME, views.CANCEL}))
+    for label, handler in {
+        views.SEARCH: begin_search,
+        views.RATING: top,
+        views.FAVORITES: favorites,
+        views.SETTINGS: settings,
+        views.ABOUT: about,
+        views.NEARBY: begin_nearby,
+        views.NEAR_CITY: begin_nearby_city,
+        views.COORDINATES: begin_coordinates,
+    }.items():
+        router.message.register(handler, F.text == label)
+    router.message.register(location, F.location)
+    router.message.register(unsupported, F.text.startswith("/"))
+    router.message.register(coordinates, NearbyForm.coordinates, F.text)
+    router.message.register(nearby_city, NearbyForm.city, F.text)
+    router.message.register(search, SearchForm.query, F.text)
+    router.message.register(search, F.text)
+    router.message.register(unsupported)
+    for pattern, handler in [
+        (r"^nav:(home|search|settings|countries|limit)$", navigation_callback),
+        (r"^countries:[0-9]+$", countries_callback),
+        (r"^country:(ALL|[A-Z]{2})$", country_callback),
+        (r"^limit:(3|5|10)$", limit_callback),
+        (r"^city:[0-9]+$", city_callback),
+        (r"^near:[0-9]+$", near_callback),
+        (r"^places:[0-9]+$", places_callback),
+        (r"^favorite:(add|del):[0-9]+$", favorite_callback),
+        (r"^favorites:[0-9]+$", favorites_callback),
+    ]:
+        router.callback_query.register(handler, F.data.regexp(pattern))
+    router.errors.register(error)
+    return router
