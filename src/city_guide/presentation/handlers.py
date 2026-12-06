@@ -449,6 +449,16 @@ async def favorite_callback(query: CallbackQuery, service: CityService) -> None:
         )
 
 
+async def favorites_callback(
+    query: CallbackQuery, state: FSMContext, service: CityService
+) -> None:
+    await query.answer()
+    if not isinstance(query.message, Message):
+        return
+    await state.clear()
+    await show_favorites(
+        query.message, service, query.from_user.id, int(query.data.split(":")[1])
+    )
 
 
 
