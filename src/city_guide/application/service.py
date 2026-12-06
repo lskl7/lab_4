@@ -17,6 +17,8 @@ class CityService:
         self.provider = provider
         self.users = users
 
+    async def details(self, city: City) -> CityDetails:
+        return await self.provider.details(city)
 
 
 
