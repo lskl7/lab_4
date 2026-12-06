@@ -132,6 +132,12 @@ async def top(message: Message, state: FSMContext, service: CityService) -> None
     await message.answer("\n".join(lines), reply_markup=views.choices_keyboard(cities))
 
 
+async def settings(message: Message, state: FSMContext, service: CityService) -> None:
+    await state.clear()
+    await message.answer(
+        views.settings_text(service.users.settings(user_id(message))),
+        reply_markup=views.settings_keyboard(),
+    )
 
 
 
