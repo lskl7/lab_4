@@ -264,6 +264,22 @@ async def coordinates(
     await state.clear()
 
 
+async def nearby_city(
+    message: Message, state: FSMContext, service: CityService
+) -> None:
+    cities = await service.search(user_id(message), message.text or "")
+    if not cities:
+        await message.answer(
+            "🔎 Город не найден. Попробуй другое название или измени "
+            "страну в настройках.",
+            reply_markup=views.cancel_menu(),
+        )
+        return
+    await state.clear()
+    await message.answer(
+        "🏙 <b>Выбери точку поиска</b>\n\nНажми на город, рядом с которым будем искать.",
+        reply_markup=views.choices_keyboard(cities, action="near"),
+    )
 
 
 
