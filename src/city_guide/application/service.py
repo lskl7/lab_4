@@ -20,6 +20,8 @@ class CityService:
     async def details(self, city: City) -> CityDetails:
         return await self.provider.details(city)
 
+    async def places(self, city: City) -> list[Place]:
+        return await self.provider.places(city)
 
 
 
