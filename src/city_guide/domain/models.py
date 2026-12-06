@@ -48,3 +48,9 @@ class Place:
     thumbnail: str = ""
 
 
+@dataclass(frozen=True)
+class CityDetails:
+    article: Place | None = None
+    local_time: str = ""
+    sunrise: str = ""
+    sunset: str = ""
