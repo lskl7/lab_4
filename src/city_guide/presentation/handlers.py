@@ -196,6 +196,13 @@ async def begin_nearby(message: Message, state: FSMContext) -> None:
     )
 
 
+async def begin_nearby_city(message: Message, state: FSMContext) -> None:
+    await state.set_state(NearbyForm.city)
+    await message.answer(
+        "🏙 <b>Рядом с каким городом искать?</b>\n\nНапиши его "
+        "название. Например, Москва.",
+        reply_markup=views.cancel_menu(),
+    )
 
 
 
