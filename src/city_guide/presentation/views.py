@@ -167,6 +167,19 @@ def countries_keyboard(
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
+def limit_keyboard(selected: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text=("✅ " if value == selected else "") + str(value),
+                    callback_data=f"limit:{value}",
+                )
+                for value in (3, 5, 10)
+            ],
+            [InlineKeyboardButton(text="⚙️ К настройкам", callback_data="nav:settings")],
+        ]
+    )
 
 
 
