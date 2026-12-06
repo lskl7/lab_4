@@ -132,6 +132,41 @@ class GeoNamesClient:
             )
         return list(self._countries)
 
+    async def search(self, query: str, country: str | None) -> list[City]:
+        params = {
+            "featureClass": "P",
+            "featureCode": self.CITY_CODES,
+            "cities": "cities15000",
+            "maxRows": 50,
+            "orderby": "population",
+        }
+        if country:
+            params["country"] = country
+        wanted = self._normalize(query)
+        for key in ("name_equals", "name_startsWith"):
+            items = self._city_items(
+                await self._request("searchJSON", **params, **{key: query})
+            )
+            matches = []
+            for item in items:
+                names = [
+                    self._normalize(str(item.get(field, "")))
+                    for field in ("name", "toponymName", "asciiName")
+                ]
+                match = (
+                    wanted in names
+                    if key == "name_equals"
+                    else any(name.startswith(wanted) for name in names)
+                )
+                if match:
+                    matches.append(self._city(item))
+            if matches:
+                return sorted(
+                    {city.geoname_id: city for city in matches}.values(),
+                    key=lambda c: c.population or 0,
+                    reverse=True,
+                )[:5]
+        return []
 
 
 
