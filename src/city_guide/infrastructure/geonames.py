@@ -95,6 +95,42 @@ class GeoNamesClient:
         items = self._city_items(await self._request(endpoint, **params))
         return [self._city(item) for item in items]
 
+    async def countries(self) -> list[Country]:
+        if self._countries is None:
+            data = await self._request("countryInfoJSON")
+            items = data.get("geonames")
+            if not isinstance(items, list):
+                raise ProviderError("Не удалось загрузить страны. Попробуй ещё раз.")
+            try:
+                countries = [
+                    Country(str(item["countryCode"]), str(item["countryName"]))
+                    for item in items
+                ]
+            except (KeyError, TypeError) as exc:
+                raise ProviderError("Справочник вернул неполный список стран.") from exc
+            priority = {
+                code: i
+                for i, code in enumerate(
+                    (
+                        "RU",
+                        "BY",
+                        "KZ",
+                        "AM",
+                        "GE",
+                        "US",
+                        "DE",
+                        "FR",
+                        "GB",
+                        "IT",
+                        "ES",
+                        "TR",
+                    )
+                )
+            }
+            self._countries = sorted(
+                countries, key=lambda c: (priority.get(c.code, 100), c.name.casefold())
+            )
+        return list(self._countries)
 
 
 
