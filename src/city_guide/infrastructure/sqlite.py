@@ -61,4 +61,10 @@ class SQLiteUsers:
         ).fetchall()
         return [City(**json.loads(row[0])) for row in rows]
 
+    def remove_favorite(self, user_id: int, city_id: int) -> None:
+        with self.connection:
+            self.connection.execute(
+                "DELETE FROM favorites WHERE user_id = ? AND city_id = ?",
+                (user_id, city_id),
+            )
 
