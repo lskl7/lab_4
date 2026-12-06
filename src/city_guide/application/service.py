@@ -32,6 +32,10 @@ class CityService:
             raise ValidationError("Название должно содержать от 2 до 100 символов.")
         return await self.provider.search(query, self.users.settings(user_id).country)
 
+    async def nearest(self, latitude: float, longitude: float) -> list[City]:
+        if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+            raise ValidationError("Координаты выходят за допустимый диапазон.")
+        return await self.provider.nearest(latitude, longitude)
 
 
 
