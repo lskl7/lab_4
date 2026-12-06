@@ -20,8 +20,8 @@ class CityProvider(Protocol):
 
 
 class UserRepository(Protocol):
+    def settings(self, user_id: int) -> Settings: ...
 
 
 
 
-    pass
