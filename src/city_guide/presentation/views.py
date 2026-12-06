@@ -235,6 +235,31 @@ def choices_keyboard(
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
+def favorites_keyboard(
+    cities: list[City], page: int, total: int
+) -> InlineKeyboardMarkup:
+    rows = [
+        [
+            InlineKeyboardButton(
+                text=f"{flag(c.country_code)} {c.name}",
+                callback_data=f"city:{c.geoname_id}",
+            )
+        ]
+        for c in cities
+    ]
+    nav = []
+    if page:
+        nav.append(
+            InlineKeyboardButton(text="⬅️ Назад", callback_data=f"favorites:{page - 1}")
+        )
+    if (page + 1) * 5 < total:
+        nav.append(
+            InlineKeyboardButton(text="Дальше ➡️", callback_data=f"favorites:{page + 1}")
+        )
+    if nav:
+        rows.append(nav)
+    rows.append([InlineKeyboardButton(text=SEARCH, callback_data="nav:search")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 
