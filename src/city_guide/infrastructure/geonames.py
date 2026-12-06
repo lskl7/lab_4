@@ -226,6 +226,23 @@ class GeoNamesClient:
             LOGGER.warning("Дополнительные сведения недоступны: %s", endpoint)
             return {}
 
+    @staticmethod
+    def _web_url(value: object, image: bool = False) -> str:
+        if not isinstance(value, str) or not value.strip():
+            return ""
+        value = value.strip()
+        parsed = urlsplit(value if "://" in value else "https://" + value.lstrip("/"))
+        host = (parsed.hostname or "").lower()
+        domains = (
+            ("wikipedia.org", "wikimedia.org", "geonames.org")
+            if image
+            else ("wikipedia.org",)
+        )
+        if parsed.scheme not in {"http", "https"} or parsed.username or parsed.password:
+            return ""
+        if not any(host == domain or host.endswith("." + domain) for domain in domains):
+            return ""
+        return urlunsplit(("https", parsed.netloc, parsed.path, parsed.query, ""))
 
 
 
