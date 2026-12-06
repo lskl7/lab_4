@@ -110,6 +110,22 @@ def settings_text(value: Settings) -> str:
     )
 
 
+def settings_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="🌍 Выбрать страну", callback_data="nav:countries"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="🔢 Размер рейтинга", callback_data="nav:limit"
+                )
+            ],
+            [InlineKeyboardButton(text=HOME, callback_data="nav:home")],
+        ]
+    )
 
 
 
