@@ -62,6 +62,25 @@ async def begin_search(message: Message, state: FSMContext) -> None:
     )
 
 
+async def show_city(
+    message: Message, city: City, service: CityService, uid: int
+) -> None:
+    saved = any(
+        item.geoname_id == city.geoname_id for item in service.users.favorites(uid)
+    )
+    details = await service.details(city)
+    if details.article and details.article.thumbnail:
+        try:
+            await asyncio.wait_for(
+                message.answer_photo(photo=details.article.thumbnail), timeout=8
+            )
+        except (TelegramAPIError, TimeoutError):
+            LOGGER.warning("Не удалось отправить миниатюру города.")
+    await message.answer(
+        views.card(city, details),
+        reply_markup=views.city_keyboard(city, saved),
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
+    )
 
 
 
