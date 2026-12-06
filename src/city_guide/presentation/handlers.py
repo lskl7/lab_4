@@ -168,6 +168,21 @@ async def favorites(message: Message, state: FSMContext, service: CityService) -
     await show_favorites(message, service, user_id(message))
 
 
+async def about(message: Message, state: FSMContext) -> None:
+    await state.clear()
+    await message.answer(
+        views.ABOUT_TEXT,
+        reply_markup=InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(
+                        text="🌐 Справочные данные", url="https://www.geonames.org/"
+                    )
+                ],
+                [InlineKeyboardButton(text=views.HOME, callback_data="nav:home")],
+            ]
+        ),
+    )
 
 
 
