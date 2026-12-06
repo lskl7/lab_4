@@ -401,6 +401,17 @@ async def places_callback(
     )
 
 
+async def near_callback(
+    query: CallbackQuery, state: FSMContext, service: CityService
+) -> None:
+    await query.answer()
+    if not isinstance(query.message, Message):
+        return
+    city = await service.provider.get(int(query.data.split(":")[1]))
+    await show_nearby(
+        query.message, service, city.latitude, city.longitude, exclude=city.geoname_id
+    )
+    await state.clear()
 
 
 
