@@ -128,6 +128,52 @@ def hypothesis(frame: pd.DataFrame) -> dict:
     }
 
 
+def plots(frame: pd.DataFrame, output: Path) -> None:
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10})
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.hist(frame["log10_population"], bins=45, color="#287c8e", edgecolor="white")
+    ax.set(
+        xlabel="log₁₀(население)",
+        ylabel="Количество городов",
+        title="Распределение населения городов GeoNames",
+    )
+    fig.tight_layout()
+    fig.savefig(output / "population_distribution.png", dpi=160)
+    plt.close(fig)
+
+    top = frame.nlargest(15, "population").sort_values("population")
+    fig, ax = plt.subplots(figsize=(10, 7))
+    ax.barh(
+        top["name"] + " (" + top["country_code"] + ")",
+        top["population"] / 1_000_000,
+        color="#287c8e",
+    )
+    ax.set(
+        xlabel="Население, млн человек", title="15 крупнейших городов в снимке GeoNames"
+    )
+    fig.tight_layout()
+    fig.savefig(output / "top_cities.png", dpi=160)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(9, 6))
+    ax.scatter(
+        frame["abs_latitude"],
+        frame["population"],
+        s=5,
+        alpha=0.2,
+        color="#287c8e",
+        rasterized=True,
+    )
+    ax.set_yscale("log")
+    ax.set(
+        xlabel="Абсолютная широта, градусы",
+        ylabel="Население (логарифмическая шкала)",
+        title="Население и удалённость города от экватора",
+    )
+    ax.grid(alpha=0.15)
+    fig.tight_layout()
+    fig.savefig(output / "latitude_population.png", dpi=160)
+    plt.close(fig)
 
 
 
