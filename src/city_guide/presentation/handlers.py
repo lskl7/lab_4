@@ -185,6 +185,15 @@ async def about(message: Message, state: FSMContext) -> None:
     )
 
 
+async def begin_nearby(message: Message, state: FSMContext) -> None:
+    await state.clear()
+    await message.answer(
+        "📍 <b>Найдём города поблизости</b>\n\nОтправь геолокацию через скрепку 📎, "
+        "выбери город или введи координаты.\n\n💻 На компьютере "
+        "удобнее выбрать «🏙 Рядом с городом» или «🧭 Ввести "
+        "координаты».",
+        reply_markup=views.location_menu(),
+    )
 
 
 
