@@ -91,6 +91,9 @@ class GeoNamesClient:
             raise ProviderError("Справочник вернул некорректный список городов.")
         return [item for item in items if item.get("fcode") in self.CITY_CODES]
 
+    async def _list(self, endpoint: str, **params) -> list[City]:
+        items = self._city_items(await self._request(endpoint, **params))
+        return [self._city(item) for item in items]
 
 
 
