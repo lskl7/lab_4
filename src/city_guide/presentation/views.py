@@ -90,6 +90,14 @@ def cancel_menu() -> ReplyKeyboardMarkup:
     )
 
 
+def location_menu() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text=NEAR_CITY), KeyboardButton(text=COORDINATES)],
+            [KeyboardButton(text=HOME)],
+        ],
+        resize_keyboard=True,
+    )
 
 
 
