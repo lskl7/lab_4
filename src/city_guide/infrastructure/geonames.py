@@ -60,6 +60,24 @@ class GeoNamesClient:
                 ) from exc
         raise ProviderError("Не удалось выполнить запрос GeoNames.")
 
+    @staticmethod
+    def _city(item: dict) -> City:
+        try:
+            timezone = item.get("timezone") or {}
+            population = item.get("population")
+            return City(
+                geoname_id=int(item["geonameId"]),
+                name=str(item.get("name") or item["toponymName"]),
+                country=str(item.get("countryName", "—")),
+                country_code=str(item.get("countryCode", "")),
+                region=str(item.get("adminName1", "")),
+                latitude=float(item["lat"]),
+                longitude=float(item["lng"]),
+                population=int(population) if population is not None else None,
+                timezone=str(timezone.get("timeZoneId", "—")),
+            )
+        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+            raise ProviderError("GeoNames вернул неполную карточку города.") from exc
 
 
 
