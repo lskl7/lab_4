@@ -1,0 +1,9 @@
+{
+  "source": "https://archive.ics.uci.edu/static/public/2/adult.zip",
+  "doi": "10.24432/C5XW20",
+  "downloaded_at_utc": "2026-12-09T11:40:27.846020+00:00",
+  "sha256": "7537312dd56c2b98035880805ce99e68183a30ee468aa5329d6df0fbb3cc21bb",
+  "license": "CC BY 4.0",
+  "creators": "Barry Becker; Ronny Kohavi",
+  "historical_data_year": 1994
+}
